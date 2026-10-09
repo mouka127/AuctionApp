@@ -1,2 +1,3 @@
 # AuctionApp
-ASP.NET Core MVC Auction application
+Ahmed Mabrouk - amabrouk@ug.kth.se
+Ken Aono Åberg - <din kth-mailadress>
