@@ -1,0 +1,16 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "AuctionApp", "AuctionApp\AuctionApp.csproj", "{4EA1E7ED-D668-4A73-811E-E43C6E61922B}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{4EA1E7ED-D668-4A73-811E-E43C6E61922B}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{4EA1E7ED-D668-4A73-811E-E43C6E61922B}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{4EA1E7ED-D668-4A73-811E-E43C6E61922B}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{4EA1E7ED-D668-4A73-811E-E43C6E61922B}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+EndGlobal
