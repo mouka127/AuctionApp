@@ -1,7 +1,13 @@
+using AuctionApp.Persistence;
+using Microsoft.EntityFrameworkCore;
+
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
 builder.Services.AddControllersWithViews();
+
+builder.Services.AddDbContext<AuctionDbContext>(
+    options => options.UseMySQL(builder.Configuration.GetConnectionString("AuctionDb")!));
 
 var app = builder.Build();
 
