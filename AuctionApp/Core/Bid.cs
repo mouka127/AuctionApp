@@ -3,14 +3,15 @@ namespace AuctionApp.Core;
 public class Bid
 {
     public int Id { get; set; }
-    public string BidderId { get; set; } = "";
-    public int Amount { get; set; }
-    public DateTime BidTime { get; set; }
+    public string BidderId { get; } = "";
     
-    public Bid(string bidderId, int amount, DateTime bidTime)
+    public int BidSize { get; }
+    public DateTime BidTime { get; }
+    
+    public Bid(string bidderId, int bidSize, DateTime bidTime)
     {
-        this.BidderId = bidderId;
-        this.Amount = amount;
-        this.BidTime = bidTime;
+        BidderId = bidderId;
+        BidSize = bidSize;
+        BidTime = bidTime;
     }
 }

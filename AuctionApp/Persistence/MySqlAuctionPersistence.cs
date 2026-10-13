@@ -1,28 +1,23 @@
 using AuctionApp.Core;
 using AuctionApp.Core.Interfaces;
+using AutoMapper;
 
 namespace AuctionApp.Persistence;
 
 public class MySqlAuctionPersistence : IAuctionPersistence
 {
-    private readonly AuctionDbContext _context;
+    private readonly AuctionDbContext _dbContext;
+    private readonly IMapper _mapper;
     
-    public MySqlAuctionPersistence(AuctionDbContext context)
+    public MySqlAuctionPersistence(AuctionDbContext dbContext, IMapper mapper)
     {
-        _context = context;
+        _dbContext = dbContext;
+        _mapper = mapper;
     }
     public void Save(Auction auction)
     {
-        var db = new AuctionDb
-        {
-            AuctionName = auction.Name,
-            AuctionDescription = auction.Description,
-            OwnerId = auction.OwnerId,
-            StartPrice = auction.StartPrice,
-            EndTime = auction.EndTime
-        };
-
-        _context.AuctionDbs.Add(db);
-        _context.SaveChanges();
+        AuctionDb adb = _mapper.Map<AuctionDb>(auction);
+        _dbContext.Add(adb);
+        _dbContext.SaveChanges();
     }
 }

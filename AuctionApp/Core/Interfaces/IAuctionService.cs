@@ -2,5 +2,5 @@ namespace AuctionApp.Core.Interfaces;
 
 public interface IAuctionService
 {
-    void CreateAuction(String name, String description, String ownerId, int startPrice);
+    void CreateAuction(String name, String description, String ownerId, int startPrice, DateTime endTime);
 }

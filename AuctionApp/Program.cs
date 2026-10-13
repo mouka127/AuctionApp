@@ -1,4 +1,6 @@
 using AuctionApp.Areas.Identity.Data;
+using AuctionApp.Core;
+using AuctionApp.Core.Interfaces;
 using AuctionApp.Persistence;
 using Microsoft.EntityFrameworkCore;
 using AuctionApp.Data;
@@ -9,13 +11,25 @@ var builder = WebApplication.CreateBuilder(args);
 // Add services to the container.
 builder.Services.AddControllersWithViews();
 
+// dependency injection of service into controller
+builder.Services.AddScoped<IAuctionService, AuctionService>();
+
+// auction db
 builder.Services.AddDbContext<AuctionDbContext>(
     options => options.UseMySQL(builder.Configuration.GetConnectionString("AuctionDb")!));
 
-builder.Services.AddDbContext<AppIdentityDbContext>(options =>
-    options.UseMySQL(builder.Configuration.GetConnectionString("IdentityDb")));
+// identity db
+builder.Services.AddDbContext<AppIdentityDbContext>(
+    options => options.UseMySQL(builder.Configuration.GetConnectionString("IdentityDb")));
 
-builder.Services.AddDefaultIdentity<AppIdentityUser>(options => options.SignIn.RequireConfirmedAccount = true).AddEntityFrameworkStores<AppIdentityDbContext>();
+builder.Services.AddDefaultIdentity<AppIdentityUser>(
+    options => options.SignIn.RequireConfirmedAccount = true).AddEntityFrameworkStores<AppIdentityDbContext>();
+
+// dependency injection of persistence into service
+builder.Services.AddScoped<IAuctionPersistence, MySqlAuctionPersistence>();
+
+// auto mapping of data
+builder.Services.AddAutoMapper(typeof(Program));
 
 var app = builder.Build();
 

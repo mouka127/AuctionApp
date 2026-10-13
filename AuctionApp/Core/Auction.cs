@@ -3,18 +3,18 @@ namespace AuctionApp.Core;
 public class Auction
 {
     public int Id { get; set; }                   
-    public string Name { get; }
-    public string Description { get; set; }       
+    public string AuctionName { get; }
+    public string AuctionDescription { get; set; }       
     public string OwnerId { get; }
     public int StartPrice { get; }
     public DateTime EndTime { get; }
     private List<Bid> _bids { get; } = new List<Bid>();
     public IEnumerable<Bid> Bids => _bids;
 
-    public Auction(string name, string description, string ownerId, int startPrice, DateTime endTime)
+    public Auction(string auctionName, string auctionDescription, string ownerId, int startPrice, DateTime endTime)
     {
-        Name = name;
-        Description = description;
+        AuctionName = auctionName;
+        AuctionDescription = auctionDescription;
         OwnerId = ownerId;
         StartPrice = startPrice;
         EndTime = endTime;
