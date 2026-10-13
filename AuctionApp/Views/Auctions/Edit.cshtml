@@ -4,24 +4,13 @@
     ViewData["Title"] = "Edit";
 }
 
-<h1>Edit</h1>
+<h1>Edit description</h1>
 
-<h4>EditAuctionVM</h4>
 <hr />
 <div class="row">
     <div class="col-md-4">
         <form asp-action="Edit">
             <div asp-validation-summary="ModelOnly" class="text-danger"></div>
-            <div class="form-group">
-                <label asp-for="Id" class="control-label"></label>
-                <input asp-for="Id" class="form-control" />
-                <span asp-validation-for="Id" class="text-danger"></span>
-            </div>
-            <div class="form-group">
-                <label asp-for="AuctionName" class="control-label"></label>
-                <input asp-for="AuctionName" class="form-control" />
-                <span asp-validation-for="AuctionName" class="text-danger"></span>
-            </div>
             <div class="form-group">
                 <label asp-for="AuctionDescription" class="control-label"></label>
                 <input asp-for="AuctionDescription" class="form-control" />
