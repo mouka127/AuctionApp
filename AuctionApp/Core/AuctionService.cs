@@ -8,7 +8,7 @@ public class AuctionService : IAuctionService
 
     public AuctionService(IAuctionPersistence auctionPersistence)
     {
-        this._auctionPersistence = auctionPersistence;
+        _auctionPersistence = auctionPersistence;
     }
     
     public void CreateAuction(string name, string description, string ownerId, int startPrice, DateTime endTime)
@@ -23,4 +23,13 @@ public class AuctionService : IAuctionService
         _auctionPersistence.Save(auction);
     }
     
+    public List<Auction> GetAllOngoingAuctions()
+    {
+        return _auctionPersistence.GetAllOngoingAuctions();
+    }
+
+    public void UpdateDescription(string description, int auctionId, string userName)
+    {
+        
+    }
 }

@@ -18,7 +18,21 @@ namespace AuctionApp.Controllers
         // GET: AuctionsController
         public ActionResult Index()
         {
-            return View();
+            var auctions = _auctionService.GetAllOngoingAuctions();
+            var auctionVms = new List<AuctionVM>();
+
+            foreach (var auction in auctions)
+            {
+                auctionVms.Add(new AuctionVM
+                {
+                    Id = auction.Id,
+                    AuctionName = auction.AuctionName,
+                    StartPrice = auction.StartPrice,
+                    EndTime = auction.EndTime
+                });
+            }
+
+            return View(auctionVms);
         }
 
         // GET: AuctionsController/Details/5
