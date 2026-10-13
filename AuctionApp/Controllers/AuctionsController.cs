@@ -1,4 +1,5 @@
 using System.Data;
+using AuctionApp.Core;
 using AuctionApp.Core.Interfaces;
 using AuctionApp.Models.Auctions;
 using Microsoft.AspNetCore.Authorization;
@@ -24,7 +25,24 @@ namespace AuctionApp.Controllers
         // GET: AuctionsController/Details/5
         public ActionResult Details(int id)
         {
-            return View();
+            var auction = _auctionService.GetAuction(id);
+            if (auction == null)
+            {
+                return NotFound();
+            }
+
+            AuctionDetailsVM model = new AuctionDetailsVM
+            {
+                AuctionName = auction.AuctionName,
+                AuctionDescription = auction.AuctionDescription,
+                OwnerId = auction.OwnerId,
+                StartPrice = auction.StartPrice,
+                EndTime = auction.EndTime,
+                Bids = auction.Bids
+            };
+
+            ViewBag.AuctionId = id;
+            return View(model);
         }
 
         // GET: AuctionsController/Create
@@ -56,6 +74,28 @@ namespace AuctionApp.Controllers
             {
                 return View(CreateAuctionVM);
             }
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public ActionResult PlaceBid(int auctionId, int amount)
+        {
+            string? bidderId = User.Identity?.Name;
+
+            if (bidderId == null)
+            {
+                return Unauthorized();
+            }
+
+            try
+            {
+                _auctionService.PlaceBid(auctionId, bidderId, amount);
+            }
+            catch (ArgumentException e)
+            {
+                TempData["Error"] = e.Message;
+            }
+            return RedirectToAction("Details", new { id = auctionId });
         }
 
         // GET: AuctionsController/Edit/5

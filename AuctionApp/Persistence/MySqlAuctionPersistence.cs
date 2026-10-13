@@ -1,6 +1,7 @@
 using AuctionApp.Core;
 using AuctionApp.Core.Interfaces;
 using AutoMapper;
+using Microsoft.EntityFrameworkCore;
 
 namespace AuctionApp.Persistence;
 
@@ -18,6 +19,52 @@ public class MySqlAuctionPersistence : IAuctionPersistence
     {
         AuctionDb adb = _mapper.Map<AuctionDb>(auction);
         _dbContext.Add(adb);
+        _dbContext.SaveChanges();
+    }
+
+    public Auction? GetById(int id)
+    {
+        AuctionDb? auctionDb = _dbContext.AuctionDbs.AsNoTracking().Include(a => a.Bids).FirstOrDefault(a => a.Id == id);
+        if (auctionDb == null)
+        {
+            return null;
+        }
+
+        Auction auction = new Auction(
+            auctionDb.AuctionName,
+            auctionDb.AuctionDescription,
+            auctionDb.OwnerId,
+            auctionDb.StartPrice,
+            auctionDb.EndTime
+        );
+        
+        auction.Id = auctionDb.Id;
+
+        foreach (BidDb bidDb in auctionDb.Bids )
+        {
+            Bid bid = new Bid(
+                bidDb.BidderId,
+                bidDb.BidSize,
+                bidDb.BidTime
+            );
+            bid.Id = bidDb.Id;
+            auction.AddBid(bid);
+        }
+
+        return auction;
+    }
+
+    public void SaveBid(int auctionId, Bid bid)
+    {
+        BidDb bidDb = new BidDb
+        {
+            AuctionId = auctionId,
+            BidderId = bid.BidderId,
+            BidSize = bid.BidSize,
+            BidTime = bid.BidTime
+        };
+        
+        _dbContext.BidDbs.Add(bidDb);
         _dbContext.SaveChanges();
     }
 }

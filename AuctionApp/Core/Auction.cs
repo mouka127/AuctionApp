@@ -9,7 +9,7 @@ public class Auction
     public int StartPrice { get; }
     public DateTime EndTime { get; }
     private List<Bid> _bids { get; } = new List<Bid>();
-    public IEnumerable<Bid> Bids => _bids;
+    public IEnumerable<Bid> Bids => _bids.OrderByDescending(b => b.BidSize);
 
     public Auction(string auctionName, string auctionDescription, string ownerId, int startPrice, DateTime endTime)
     {

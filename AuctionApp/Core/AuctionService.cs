@@ -22,5 +22,44 @@ public class AuctionService : IAuctionService
         Auction auction = new Auction(name, description, ownerId, startPrice, endTime);
         _auctionPersistence.Save(auction);
     }
-    
+
+    public Auction? GetAuction(int id)
+    {
+        Auction? auction = _auctionPersistence.GetById(id);
+        if (auction == null || auction.EndTime <= DateTime.Now)
+        {
+            return null;
+        }
+        return auction;
+    }
+
+    public void PlaceBid(int auctionId, string bidderId, int amount)
+    {
+        Auction? auction = GetAuction(auctionId);
+        if (auction == null)
+            throw new ArgumentException("Auction not found");
+        
+        if (auction.EndTime <= DateTime.Now)
+            throw new ArgumentException("End Time must be in the future");
+
+        if (auction.OwnerId == bidderId)
+            throw new ArgumentException("Owner id can't be equal to id");
+
+        int highestBid = auction.StartPrice;
+        foreach (Bid bid in auction.Bids)
+        {
+            if (bid.BidSize>highestBid)
+                highestBid=bid.BidSize;
+        }
+
+        if (amount <= highestBid)
+        {
+            throw new ArgumentException("Amount must be greater than or equal to amount");
+        }
+        
+        Bid newBid = new Bid(bidderId, amount, DateTime.Now);
+        auction.AddBid(newBid);
+        
+        _auctionPersistence.SaveBid(auctionId, newBid);
+    }
 }
