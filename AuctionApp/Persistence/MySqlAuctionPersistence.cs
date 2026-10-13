@@ -82,4 +82,15 @@ public class MySqlAuctionPersistence : IAuctionPersistence
         
         return result;
     }
+
+    public void UpdateDescription(int auctionId, string newDescription)
+    {
+        var auctionDb = _dbContext.AuctionDbs.Find(auctionId);
+        if (auctionDb == null)
+        {
+            throw new ArgumentException("Auction not found");
+        }
+        auctionDb.AuctionDescription = newDescription;
+        _dbContext.SaveChanges();
+    }
 }

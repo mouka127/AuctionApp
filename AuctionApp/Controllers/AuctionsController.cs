@@ -115,21 +115,43 @@ namespace AuctionApp.Controllers
         // GET: AuctionsController/Edit/5
         public ActionResult Edit(int id)
         {
-            return View();
+            Auction? auction = _auctionService.GetAuction(id);
+            if (auction == null)
+            {
+                return NotFound();
+            }
+
+            if (!auction.IsOwnedBy(User.Identity!.Name!))
+            {
+                return Forbid();
+            }
+
+            EditAuctionVM vm = new EditAuctionVM
+            {
+                Id = auction.Id,
+                AuctionName = auction.AuctionName,
+                AuctionDescription = auction.AuctionDescription
+            };
+            return View(vm);
         }
 
         // POST: AuctionsController/Edit/5
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public ActionResult Edit(int id, IFormCollection collection)
+        public ActionResult Edit(EditAuctionVM editAuctionVm)
         {
             try
             {
-                return RedirectToAction(nameof(Index));
+                if (ModelState.IsValid)
+                {
+                    _auctionService.UpdateDescription(editAuctionVm.AuctionDescription, editAuctionVm.Id, User.Identity.Name);
+                    return RedirectToAction(nameof(Index));
+                }
+                return View(editAuctionVm);
             }
             catch
             {
-                return View();
+                return BadRequest();
             }
         }
 

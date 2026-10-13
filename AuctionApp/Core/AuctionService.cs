@@ -70,6 +70,20 @@ public class AuctionService : IAuctionService
 
     public void UpdateDescription(string description, int auctionId, string userName)
     {
+        if (string.IsNullOrWhiteSpace(description)) throw new ArgumentException("Description can't be null or empty");
+        if(string.IsNullOrWhiteSpace(userName)) throw new ArgumentException("UserName can't be null or empty");
         
+        Auction? auction = GetAuction(auctionId);
+        if (auction == null)
+        {
+            throw new ArgumentException("Auction not found");
+        }
+
+        if (!auction.IsOwnedBy(userName))
+        {
+            throw new UnauthorizedAccessException("You can only edit your own auctions");
+        }
+        
+        _auctionPersistence.UpdateDescription(auctionId, description);
     }
 }

@@ -6,4 +6,7 @@ public interface IAuctionPersistence
     Auction? GetById(int id);
     void SaveBid(int auctionId, Bid bid);
     List<Auction> GetAllOngoingAuctions();
+    
+    void UpdateDescription(int auctionId, string newDescription);
+    
 }

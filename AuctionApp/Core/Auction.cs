@@ -9,7 +9,7 @@ public class Auction
     public int StartPrice { get; }
     public DateTime EndTime { get; }
     private List<Bid> _bids { get; } = new List<Bid>();
-    public IEnumerable<Bid> Bids => _bids.OrderByDescending(b => b.BidSize);
+    public IEnumerable<Bid> Bids => _bids;
 
     public Auction(string auctionName, string auctionDescription, string ownerId, int startPrice, DateTime endTime)
     {
@@ -24,5 +24,10 @@ public class Auction
     public void AddBid(Bid bid)
     {
         _bids.Add(bid);
+    }
+
+    public bool IsOwnedBy(string user)
+    {
+        return OwnerId == user;
     }
 }
