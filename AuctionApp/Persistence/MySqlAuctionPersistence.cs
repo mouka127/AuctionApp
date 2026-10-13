@@ -21,7 +21,7 @@ public class MySqlAuctionPersistence : IAuctionPersistence
         _dbContext.Add(adb);
         _dbContext.SaveChanges();
     }
-
+    
     public Auction? GetById(int id)
     {
         AuctionDb? auctionDb = _dbContext.AuctionDbs.AsNoTracking().Include(a => a.Bids).FirstOrDefault(a => a.Id == id);
@@ -63,8 +63,23 @@ public class MySqlAuctionPersistence : IAuctionPersistence
             BidSize = bid.BidSize,
             BidTime = bid.BidTime
         };
-        
+
         _dbContext.BidDbs.Add(bidDb);
         _dbContext.SaveChanges();
+    }
+
+    public List<Auction> GetAllOngoingAuctions()
+    {
+        var auctionDbs = _dbContext.AuctionDbs.Where(a => a.EndTime > DateTime.Now).OrderBy(a => a.EndTime).ToList();
+        
+        List<Auction> result = new List<Auction>();
+
+        foreach (AuctionDb adb in auctionDbs)
+        {
+            Auction auction = _mapper.Map<Auction>(adb);
+            result.Add(auction);
+        }
+        
+        return result;
     }
 }

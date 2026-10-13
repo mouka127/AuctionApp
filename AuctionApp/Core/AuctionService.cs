@@ -8,7 +8,7 @@ public class AuctionService : IAuctionService
 
     public AuctionService(IAuctionPersistence auctionPersistence)
     {
-        this._auctionPersistence = auctionPersistence;
+        _auctionPersistence = auctionPersistence;
     }
     
     public void CreateAuction(string name, string description, string ownerId, int startPrice, DateTime endTime)
@@ -38,7 +38,7 @@ public class AuctionService : IAuctionService
         Auction? auction = GetAuction(auctionId);
         if (auction == null)
             throw new ArgumentException("Auction not found");
-        
+
         if (auction.EndTime <= DateTime.Now)
             throw new ArgumentException("End Time must be in the future");
 
@@ -48,18 +48,28 @@ public class AuctionService : IAuctionService
         int highestBid = auction.StartPrice;
         foreach (Bid bid in auction.Bids)
         {
-            if (bid.BidSize>highestBid)
-                highestBid=bid.BidSize;
+            if (bid.BidSize > highestBid)
+                highestBid = bid.BidSize;
         }
 
         if (amount <= highestBid)
         {
             throw new ArgumentException("Amount must be greater than or equal to amount");
         }
-        
+
         Bid newBid = new Bid(bidderId, amount, DateTime.Now);
         auction.AddBid(newBid);
-        
+
         _auctionPersistence.SaveBid(auctionId, newBid);
+    }
+
+    public List<Auction> GetAllOngoingAuctions()
+    {
+        return _auctionPersistence.GetAllOngoingAuctions();
+    }
+
+    public void UpdateDescription(string description, int auctionId, string userName)
+    {
+        
     }
 }
