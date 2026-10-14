@@ -1,0 +1,26 @@
+@model IEnumerable<AuctionApp.Models.Auctions.AuctionVM>
+
+@{
+    ViewData["Title"] = "My Won Auctions";
+}
+
+<h1>My Won Auctions</h1>
+<table class="table">
+    <thead>
+    <tr>
+        <th>Auction</th>
+        <th>Starting Price</th>
+        <th>End Time</th>
+    </tr>
+    </thead>
+    <tbody>
+        @foreach (var item in Model)
+        {
+            <tr>
+                <td>@item.AuctionName</td>
+                <td>@item.StartPrice</td>
+                <td>@item.EndTime</td>
+            </tr>
+        }
+    </tbody>
+</table>

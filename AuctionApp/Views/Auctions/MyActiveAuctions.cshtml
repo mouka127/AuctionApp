@@ -1,0 +1,30 @@
+@model IEnumerable<AuctionApp.Models.Auctions.AuctionVM>
+
+@{
+    ViewData["Title"]="My Active Auctions";
+}
+
+<h1>My Active Auctions</h1>
+
+<table class="table">
+    <thead>
+    <tr>
+        <th>Auction</th>
+        <th>Starting Price</th>
+        <th>End Time</th>
+    </tr>
+    </thead>
+    <tbody>
+        @foreach (var item in Model)
+        {
+            <tr>
+                <td>@item.AuctionName</td>
+                <td>@item.StartPrice</td>
+                <td>@item.EndTime</td>
+                <td>
+                    <a asp-action="Details" asp-route-id="@item.Id">Details</a>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>

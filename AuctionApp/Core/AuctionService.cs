@@ -86,4 +86,14 @@ public class AuctionService : IAuctionService
         
         _auctionPersistence.UpdateDescription(auctionId, description);
     }
+
+    public List<Auction> GetActiveAuctionsByBidder(string userId)
+    {
+        return _auctionPersistence.GetActiveAuctionsByBidder(userId);
+    }
+
+    public List<Auction> GetWonAuctions(string userId)
+    {
+        return _auctionPersistence.GetWonAuctions(userId);
+    }
 }

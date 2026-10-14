@@ -160,6 +160,49 @@ namespace AuctionApp.Controllers
             }
         }
 
+        public ActionResult MyActiveAuctions()
+        {
+            string? userId = User.Identity?.Name;
+            if (userId == null)
+                return Unauthorized();
+
+            List<Auction> auctions = _auctionService.GetActiveAuctionsByBidder(userId);
+            List<AuctionVM> model = new List<AuctionVM>();
+            foreach (var auction in auctions)
+            {
+                model.Add(new AuctionVM
+                {
+                    Id = auction.Id,
+                    AuctionName = auction.AuctionName,
+                    StartPrice = auction.StartPrice,
+                    EndTime = auction.EndTime
+                });
+            }
+            return View(model);
+        }
+
+        public ActionResult MyWonAuctions()
+        {
+            string? userId = User.Identity?.Name;
+            if (userId == null)
+                return Unauthorized();
+            
+            List<Auction> auctions = _auctionService.GetWonAuctions(userId);
+            List<AuctionVM> model = new List<AuctionVM>();
+
+            foreach (Auction auction in auctions)
+            {
+                model.Add(new AuctionVM
+                {
+                    Id = auction.Id,
+                    AuctionName = auction.AuctionName,
+                    StartPrice = auction.StartPrice,
+                    EndTime = auction.EndTime
+                });
+            }
+            return View(model);
+        }
+
         // GET: AuctionsController/Delete/5
         public ActionResult Delete(int id)
         {

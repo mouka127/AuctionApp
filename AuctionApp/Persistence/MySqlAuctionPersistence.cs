@@ -68,4 +68,38 @@ public class MySqlAuctionPersistence : IAuctionPersistence
         auctionDb.AuctionDescription = newDescription;
         _dbContext.SaveChanges();
     }
+
+    public List<Auction> GetActiveAuctionsByBidder(string userId)
+    {
+        List<AuctionDb> auctionDbs = _dbContext.AuctionDbs
+            .Where(a => a.EndTime > DateTime.Now && a.Bids.Any(b => b.BidderId == userId))
+            .OrderBy(a => a.EndTime).ToList();
+
+        List<Auction> auctions = new List<Auction>();
+        foreach (AuctionDb auctionDb in auctionDbs)
+        {
+            Auction auction = _mapper.Map<Auction>(auctionDb);
+            auction.Id = auctionDb.Id;
+            auctions.Add(auction);
+        }
+        return auctions;
+    }
+
+    public List<Auction> GetWonAuctions(string userId)
+    {
+        List<AuctionDb> auctionDbs = _dbContext.AuctionDbs
+            .Where(a => a.EndTime <= DateTime.Now && a.Bids.Any() && a.Bids.OrderByDescending(b => b.BidSize)
+                .First().BidderId == userId)
+            .OrderByDescending(a => a.EndTime).ToList();
+
+        List<Auction> auctions = new List<Auction>();
+
+        foreach (AuctionDb auctionDb in auctionDbs)
+        {
+            Auction auction = _mapper.Map<Auction>(auctionDb);
+            auction.Id = auctionDb.Id;
+            auctions.Add(auction);
+        }
+        return auctions;
+    }
 }

@@ -10,4 +10,6 @@ public interface IAuctionService
     List<Auction> GetAllOngoingAuctions();
     
     void UpdateDescription(String description, int auctionId, string userName);
+    List<Auction> GetActiveAuctionsByBidder(string userId); 
+    List<Auction> GetWonAuctions(string userId);
 }
