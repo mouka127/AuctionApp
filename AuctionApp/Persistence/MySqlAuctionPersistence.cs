@@ -24,18 +24,12 @@ public class MySqlAuctionPersistence : IAuctionPersistence
     
     public Auction? GetById(int id)
     {
-        AuctionDb? auctionDb = _dbContext.AuctionDbs.AsNoTracking().Include(a => a.Bids).FirstOrDefault(a => a.Id == id);
+        AuctionDb? auctionDb = _dbContext.AuctionDbs.Include(a => a.Bids.OrderByDescending(b => b.BidSize)).AsNoTracking().FirstOrDefault(a => a.Id == id);
         if (auctionDb == null)
             return null;
 
         Auction auction = _mapper.Map<Auction>(auctionDb);
         auction.Id = auctionDb.Id;
-
-        foreach (BidDb bidDb in auctionDb.Bids )
-        {
-            Bid bid = _mapper.Map<Bid>(bidDb);
-            auction.AddBid(bid);
-        }
 
         return auction;
     }
