@@ -45,7 +45,11 @@ public class MySqlAuctionPersistence : IAuctionPersistence
 
     public List<Auction> GetAllOngoingAuctions()
     {
-        var auctionDbs = _dbContext.AuctionDbs.Where(a => a.EndTime > DateTime.Now).OrderBy(a => a.EndTime).ToList();
+        var auctionDbs = _dbContext.AuctionDbs.
+            Where(a => a.EndTime > DateTime.Now).
+            OrderBy(a => a.EndTime).
+            Include(a => a.Bids.OrderByDescending(b => b.BidSize).Take(1)).
+            ToList();
         
         List<Auction> result = new List<Auction>();
 

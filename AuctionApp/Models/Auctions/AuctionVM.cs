@@ -16,4 +16,7 @@ public class AuctionVM
     [Display(Name="End time: ")]
     [DisplayFormat(DataFormatString = "{0:yyyy-MM-dd HH:mm}")]
     public DateTime EndTime { get; set; }
+    
+    [Display(Name = "Highest bid (Kr): ")]
+    public int? HighestBid { get; set; }
 }

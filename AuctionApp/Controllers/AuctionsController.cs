@@ -29,7 +29,8 @@ namespace AuctionApp.Controllers
                     Id = auction.Id,
                     AuctionName = auction.AuctionName,
                     StartPrice = auction.StartPrice,
-                    EndTime = auction.EndTime
+                    EndTime = auction.EndTime,
+                    HighestBid = auction.GetHighestBid()
                 });
             }
 
@@ -73,25 +74,25 @@ namespace AuctionApp.Controllers
         // POST: AuctionsController/Create
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public ActionResult Create(CreateAuctionVM CreateAuctionVM)
+        public ActionResult Create(CreateAuctionVM createAuctionVm)
         {
             try
             {
                 if (ModelState.IsValid)
                 {
-                    string auctionName = CreateAuctionVM.AuctionName;
-                    string auctionDescription = CreateAuctionVM.AuctionDescription;
+                    string auctionName = createAuctionVm.AuctionName;
+                    string auctionDescription = createAuctionVm.AuctionDescription;
                     string userName = User.Identity.Name;
-                    int startPrice = CreateAuctionVM.StartPrice;
-                    DateTime endTime = CreateAuctionVM.EndTime;
+                    int startPrice = createAuctionVm.StartPrice;
+                    DateTime endTime = createAuctionVm.EndTime;
                     _auctionService.CreateAuction(auctionName, auctionDescription, userName, startPrice, endTime);
                     return RedirectToAction("Index");
                 }
-                return View(CreateAuctionVM);
+                return View(createAuctionVm);
             }
             catch (ArgumentException ex)
             {
-                return View(CreateAuctionVM);
+                return View(createAuctionVm);
             }
         }
 

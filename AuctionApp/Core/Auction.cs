@@ -30,4 +30,13 @@ public class Auction
     {
         return OwnerId == user;
     }
+    
+    public int? GetHighestBid()
+    {
+        if (!_bids.Any())
+        {
+            return null;                    
+        }
+        return _bids.Max(b => b.BidSize);
+    }
 }
