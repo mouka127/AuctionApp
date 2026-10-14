@@ -8,5 +8,5 @@ public class AuctionDetailsVM
     public string OwnerId { get; set; } = "";
     public int StartPrice { get; set; }
     public DateTime EndTime { get; set; }
-    public IEnumerable<Bid> Bids { get; set; } = new List<Bid>();
+    public IEnumerable<BidVM> Bids { get; set; } = new List<BidVM>();
 }

@@ -26,28 +26,14 @@ public class MySqlAuctionPersistence : IAuctionPersistence
     {
         AuctionDb? auctionDb = _dbContext.AuctionDbs.AsNoTracking().Include(a => a.Bids).FirstOrDefault(a => a.Id == id);
         if (auctionDb == null)
-        {
             return null;
-        }
 
-        Auction auction = new Auction(
-            auctionDb.AuctionName,
-            auctionDb.AuctionDescription,
-            auctionDb.OwnerId,
-            auctionDb.StartPrice,
-            auctionDb.EndTime
-        );
-        
+        Auction auction = _mapper.Map<Auction>(auctionDb);
         auction.Id = auctionDb.Id;
 
         foreach (BidDb bidDb in auctionDb.Bids )
         {
-            Bid bid = new Bid(
-                bidDb.BidderId,
-                bidDb.BidSize,
-                bidDb.BidTime
-            );
-            bid.Id = bidDb.Id;
+            Bid bid = _mapper.Map<Bid>(bidDb);
             auction.AddBid(bid);
         }
 
@@ -56,13 +42,8 @@ public class MySqlAuctionPersistence : IAuctionPersistence
 
     public void SaveBid(int auctionId, Bid bid)
     {
-        BidDb bidDb = new BidDb
-        {
-            AuctionId = auctionId,
-            BidderId = bid.BidderId,
-            BidSize = bid.BidSize,
-            BidTime = bid.BidTime
-        };
+        BidDb bidDb = _mapper.Map<BidDb>(bid);
+        bidDb.AuctionId = auctionId;
 
         _dbContext.BidDbs.Add(bidDb);
         _dbContext.SaveChanges();

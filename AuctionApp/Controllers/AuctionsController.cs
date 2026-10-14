@@ -52,7 +52,12 @@ namespace AuctionApp.Controllers
                 OwnerId = auction.OwnerId,
                 StartPrice = auction.StartPrice,
                 EndTime = auction.EndTime,
-                Bids = auction.Bids
+                Bids = auction.Bids.Select(b => new BidVM
+                {
+                    BidderId = b.BidderId,
+                    BidSize =  b.BidSize,
+                    BidTime = b.BidTime,
+                }).ToList()
             };
 
             ViewBag.AuctionId = id;
