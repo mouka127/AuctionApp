@@ -17,9 +17,9 @@ public class CreateAuctionVM
     [Required(ErrorMessage = "Start Price is required")]
     [Display(Name="Start Price: ")]
     public int StartPrice { get; set; }
-    
-    [Display(Name="End Time: ")]
+
+    [Display(Name = "End Time: ")]
     [Required(ErrorMessage = "End time is required")]
     [DataType(DataType.DateTime)]
-    public DateTime EndTime { get; set; }
+    public DateTime EndTime { get; set; } = DateTime.Now.AddDays(7);
 }

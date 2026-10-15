@@ -43,7 +43,7 @@ public class AuctionService : IAuctionService
             throw new ArgumentException("End Time must be in the future");
 
         if (auction.OwnerId == bidderId)
-            throw new ArgumentException("Owner id can't be equal to id");
+            throw new ArgumentException("You can't bid on your own auction");
 
         int highestBid = auction.StartPrice;
         foreach (Bid bid in auction.Bids)
@@ -54,7 +54,7 @@ public class AuctionService : IAuctionService
 
         if (amount <= highestBid)
         {
-            throw new ArgumentException("Amount must be greater than or equal to amount");
+            throw new ArgumentException("Bid must be higher than highest bid kr");
         }
 
         Bid newBid = new Bid(bidderId, amount, DateTime.Now);
