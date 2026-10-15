@@ -12,6 +12,7 @@
         <th>Auction</th>
         <th>Starting Price</th>
         <th>End Time</th>
+        <th>Highest bid (kr)</th>
     </tr>
     </thead>
     <tbody>
@@ -21,8 +22,9 @@
                 <td>@item.AuctionName</td>
                 <td>@item.StartPrice</td>
                 <td>@item.EndTime</td>
+                <td>@item.HighestBid</td>
                 <td>
-                    @Html.ActionLink("Details", "Details", new { id=item.Id})
+                    @Html.ActionLink("Details", "Details", new { id = item.Id }, new { @class = "btn btn-outline-secondary btn-sm" })
                 </td>
             </tr>
         }

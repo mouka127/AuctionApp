@@ -4,7 +4,6 @@ namespace AuctionApp.Models.Auctions;
 
 public class AuctionVM
 {
-    [ScaffoldColumn(false)]
     public int Id { get; set; }
     
     [Display(Name="Auction Name:")]
@@ -19,4 +18,6 @@ public class AuctionVM
     
     [Display(Name = "Highest bid (Kr): ")]
     public int? HighestBid { get; set; }
+    
+    public bool IsOwned { get; set; }
 }

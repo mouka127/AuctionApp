@@ -1,20 +1,42 @@
-@model AuctionApp.Models.Auctions.AuctionDetailsVM;
+@model AuctionApp.Models.Auctions.PlaceBidVM
 
 @{
-    ViewData ["Title"] = "Place Bid";
+    ViewData["Title"] = "PlaceBid";
 }
 
-<h3>Place a bid</h3>
-    <form asp-controller="Auctions" asp-action="PlaceBid" method="post">
-        @Html.AntiForgeryToken()
-        <input type="hidden" name="auctionId" value="@ViewBag.AuctionId" />
-        
-        <div class="form-group">
-            <label>Bid Amount</label>
-            <input type="number" name = "amount" class="form-control" required min="1"/>
-        </div>
-        
-        <button type="submit" class="btn btn-primary mt-2">
-            Place Bid
-        </button>
-    </form>
+<h1>Place Bid</h1>
+
+<h4>@Model.AuctionName</h4>
+<hr />
+<div class="row">
+    <div class="col-md-4">
+        <form asp-action="PlaceBid">
+            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+            <input type="hidden" asp-for="AuctionId" />
+            <input type="hidden" asp-for="AuctionName" />
+            <input type="hidden" asp-for="CurrentPrice" />
+            <input type="hidden" asp-for="HasBids" />
+            @if (Model.HasBids)
+            {
+                <p>Highest bid: @Model.CurrentPrice kr</p>
+            }
+            else
+            {
+                <p>Starting price: @Model.CurrentPrice kr (no bids yet)</p>
+            }
+            <div class="form-group">
+                <label asp-for="Amount" class="control-label"></label>
+                <input asp-for="Amount" class="form-control" />
+                <span asp-validation-for="Amount" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <input type="submit" value="Place bid" class="btn btn-success btn-sm" />
+            </div>
+        </form>
+    </div>
+</div>
+
+<div>
+    <a asp-action="Index">Back to List</a>
+</div>
+

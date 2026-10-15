@@ -77,7 +77,9 @@ public class MySqlAuctionPersistence : IAuctionPersistence
     {
         List<AuctionDb> auctionDbs = _dbContext.AuctionDbs
             .Where(a => a.EndTime > DateTime.Now && a.Bids.Any(b => b.BidderId == userId))
-            .OrderBy(a => a.EndTime).ToList();
+            .OrderBy(a => a.EndTime)
+            .Include(a => a.Bids.OrderByDescending(b => b.BidSize).Take(1))
+            .ToList();
 
         List<Auction> auctions = new List<Auction>();
         foreach (AuctionDb auctionDb in auctionDbs)

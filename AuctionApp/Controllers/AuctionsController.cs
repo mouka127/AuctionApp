@@ -1,4 +1,3 @@
-using System.Data;
 using AuctionApp.Core;
 using AuctionApp.Core.Interfaces;
 using AuctionApp.Models.Auctions;
@@ -30,7 +29,8 @@ namespace AuctionApp.Controllers
                     AuctionName = auction.AuctionName,
                     StartPrice = auction.StartPrice,
                     EndTime = auction.EndTime,
-                    HighestBid = auction.GetHighestBid()
+                    HighestBid = auction.GetHighestBid(),
+                    IsOwned = auction.IsOwnedBy(User.Identity!.Name!)
                 });
             }
 
@@ -68,7 +68,7 @@ namespace AuctionApp.Controllers
         // GET: AuctionsController/Create
         public ActionResult Create()
         {
-            return View();
+            return View(new CreateAuctionVM());
         }
 
         // POST: AuctionsController/Create
@@ -96,26 +96,50 @@ namespace AuctionApp.Controllers
             }
         }
 
+        // GET: Auctions/PlaceBid/5
+        public ActionResult PlaceBid(int id)
+        {
+            Auction? auction = _auctionService.GetAuction(id);
+            if (auction == null)
+            {
+                return NotFound();
+            }
+
+            if (auction.IsOwnedBy(User.Identity!.Name!))
+            {
+                return Forbid();   // man ska inte ens se formuläret för sin egen auktion
+            }
+
+            PlaceBidVM vm = new PlaceBidVM
+            {
+                AuctionId = auction.Id,
+                AuctionName = auction.AuctionName,
+                CurrentPrice = auction.GetHighestBid() ?? auction.StartPrice,
+                HasBids = auction.GetHighestBid() != null
+            };
+            return View(vm);
+        }
+
+// POST: Auctions/PlaceBid
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public ActionResult PlaceBid(int auctionId, int amount)
+        public ActionResult PlaceBid(PlaceBidVM vm)
         {
-            string? bidderId = User.Identity?.Name;
-
-            if (bidderId == null)
+            if (!ModelState.IsValid)
             {
-                return Unauthorized();
+                return View(vm);
             }
 
             try
             {
-                _auctionService.PlaceBid(auctionId, bidderId, amount);
+                _auctionService.PlaceBid(vm.AuctionId, User.Identity!.Name!, vm.Amount);
+                return RedirectToAction("Details", new { id = vm.AuctionId });
             }
-            catch (ArgumentException e)
+            catch (ArgumentException ex)
             {
-                TempData["Error"] = e.Message;
+                ModelState.AddModelError("", ex.Message);
+                return View(vm);
             }
-            return RedirectToAction("Details", new { id = auctionId });
         }
 
         // GET: AuctionsController/Edit/5
@@ -155,9 +179,9 @@ namespace AuctionApp.Controllers
                 }
                 return View(editAuctionVm);
             }
-            catch
+            catch (UnauthorizedAccessException exception)
             {
-                return BadRequest();
+                return Forbid();
             }
         }
 
@@ -176,7 +200,8 @@ namespace AuctionApp.Controllers
                     Id = auction.Id,
                     AuctionName = auction.AuctionName,
                     StartPrice = auction.StartPrice,
-                    EndTime = auction.EndTime
+                    EndTime = auction.EndTime,
+                    HighestBid = auction.GetHighestBid(),
                 });
             }
             return View(model);
@@ -203,27 +228,6 @@ namespace AuctionApp.Controllers
                 });
             }
             return View(model);
-        }
-
-        // GET: AuctionsController/Delete/5
-        public ActionResult Delete(int id)
-        {
-            return View();
-        }
-
-        // POST: AuctionsController/Delete/5
-        [HttpPost]
-        [ValidateAntiForgeryToken]
-        public ActionResult Delete(int id, IFormCollection collection)
-        {
-            try
-            {
-                return RedirectToAction(nameof(Index));
-            }
-            catch
-            {
-                return View();
-            }
         }
     }
 }
