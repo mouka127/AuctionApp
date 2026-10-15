@@ -198,6 +198,7 @@ namespace AuctionApp.Controllers
                     Id = auction.Id,
                     AuctionName = auction.AuctionName,
                     StartPrice = auction.StartPrice,
+                    HighestBid = auction.GetHighestBid(),
                     EndTime = auction.EndTime
                 });
             }

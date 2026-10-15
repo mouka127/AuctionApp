@@ -22,7 +22,7 @@
                 <td>@item.StartPrice</td>
                 <td>@item.EndTime</td>
                 <td>
-                    <a asp-action="Details" asp-route-id="@item.Id">Details</a>
+                    @Html.ActionLink("Details", "Details", new { id=item.Id})
                 </td>
             </tr>
         }

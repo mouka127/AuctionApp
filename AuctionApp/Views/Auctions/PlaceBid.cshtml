@@ -1,0 +1,20 @@
+@model AuctionApp.Models.Auctions.AuctionDetailsVM;
+
+@{
+    ViewData ["Title"] = "Place Bid";
+}
+
+<h3>Place a bid</h3>
+    <form asp-controller="Auctions" asp-action="PlaceBid" method="post">
+        @Html.AntiForgeryToken()
+        <input type="hidden" name="auctionId" value="@ViewBag.AuctionId" />
+        
+        <div class="form-group">
+            <label>Bid Amount</label>
+            <input type="number" name = "amount" class="form-control" required min="1"/>
+        </div>
+        
+        <button type="submit" class="btn btn-primary mt-2">
+            Place Bid
+        </button>
+    </form>
