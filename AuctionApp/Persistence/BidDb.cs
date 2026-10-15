@@ -3,7 +3,7 @@ using System.ComponentModel.DataAnnotations.Schema;
 
 namespace AuctionApp.Persistence;
 
-public class BidDb
+public class BidDb : BaseEntity
 {
     [Key]
     public int Id { get; set; }
@@ -17,13 +17,9 @@ public class BidDb
     [Required]
     [DataType(DataType.DateTime)]
     public DateTime BidTime { get; set; }
-    
-    // FK and navigation property
+
     [ForeignKey("AuctionId")] 
     public AuctionDb AuctionDb { get; set; } = null!;
     
     public int AuctionId { get; set; }
-
-    
-    
 }

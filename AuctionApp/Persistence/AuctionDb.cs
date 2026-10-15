@@ -2,7 +2,7 @@ using System.ComponentModel.DataAnnotations;
 
 namespace AuctionApp.Persistence;
 
-public class AuctionDb
+public class AuctionDb : BaseEntity
 {
     [Key]
     public int Id { get; set; }
