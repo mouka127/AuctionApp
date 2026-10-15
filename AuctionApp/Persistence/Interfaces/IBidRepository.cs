@@ -1,6 +1,6 @@
 namespace AuctionApp.Persistence.Interfaces;
 
-public class IBidRepository
+public interface IBidRepository
 {
     
 }

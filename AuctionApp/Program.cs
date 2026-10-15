@@ -4,6 +4,8 @@ using AuctionApp.Core.Interfaces;
 using AuctionApp.Persistence;
 using Microsoft.EntityFrameworkCore;
 using AuctionApp.Data;
+using AuctionApp.Persistence.Interfaces;
+using AuctionApp.Persistence.Repositories;
 using Microsoft.AspNetCore.Identity;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -27,6 +29,9 @@ builder.Services.AddDefaultIdentity<AppIdentityUser>(
 
 // dependency injection of persistence into service
 builder.Services.AddScoped<IAuctionPersistence, MySqlAuctionPersistence>();
+
+// dependency injection of repositories into persistence
+builder.Services.AddScoped<IAuctionRepository, AuctionRepository>();
 
 // auto mapping of data
 builder.Services.AddAutoMapper(typeof(Program));

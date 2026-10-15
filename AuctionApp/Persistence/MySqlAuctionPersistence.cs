@@ -1,5 +1,6 @@
 using AuctionApp.Core;
 using AuctionApp.Core.Interfaces;
+using AuctionApp.Persistence.Interfaces;
 using AutoMapper;
 using Microsoft.EntityFrameworkCore;
 
@@ -9,17 +10,18 @@ public class MySqlAuctionPersistence : IAuctionPersistence
 {
     private readonly AuctionDbContext _dbContext;
     private readonly IMapper _mapper;
+    private readonly IAuctionRepository _auctionRepo;
     
-    public MySqlAuctionPersistence(AuctionDbContext dbContext, IMapper mapper)
+    public MySqlAuctionPersistence(AuctionDbContext dbContext, IMapper mapper, IAuctionRepository auctionRepo)
     {
         _dbContext = dbContext;
         _mapper = mapper;
+        _auctionRepo = auctionRepo;
     }
     public void Save(Auction auction)
     {
         AuctionDb adb = _mapper.Map<AuctionDb>(auction);
-        _dbContext.Add(adb);
-        _dbContext.SaveChanges();
+        _auctionRepo.Add(adb);
     }
     
     public Auction? GetById(int id)
@@ -45,11 +47,7 @@ public class MySqlAuctionPersistence : IAuctionPersistence
 
     public List<Auction> GetAllOngoingAuctions()
     {
-        var auctionDbs = _dbContext.AuctionDbs.
-            Where(a => a.EndTime > DateTime.Now).
-            OrderBy(a => a.EndTime).
-            Include(a => a.Bids.OrderByDescending(b => b.BidSize).Take(1)).
-            ToList();
+        var auctionDbs = _auctionRepo.GetAllOngoingAuctions();
         
         List<Auction> result = new List<Auction>();
 
@@ -64,22 +62,18 @@ public class MySqlAuctionPersistence : IAuctionPersistence
 
     public void UpdateDescription(int auctionId, string newDescription)
     {
-        var auctionDb = _dbContext.AuctionDbs.Find(auctionId);
+        var auctionDb = _auctionRepo.GetById(auctionId);
         if (auctionDb == null)
         {
             throw new ArgumentException("Auction not found");
         }
         auctionDb.AuctionDescription = newDescription;
-        _dbContext.SaveChanges();
+        _auctionRepo.Update(auctionDb);
     }
 
     public List<Auction> GetActiveAuctionsByBidder(string userId)
     {
-        List<AuctionDb> auctionDbs = _dbContext.AuctionDbs
-            .Where(a => a.EndTime > DateTime.Now && a.Bids.Any(b => b.BidderId == userId))
-            .OrderBy(a => a.EndTime)
-            .Include(a => a.Bids.OrderByDescending(b => b.BidSize).Take(1))
-            .ToList();
+        List<AuctionDb> auctionDbs = _auctionRepo.GetBiddersActiveAuctions(userId);
 
         List<Auction> auctions = new List<Auction>();
         foreach (AuctionDb auctionDb in auctionDbs)
@@ -93,10 +87,7 @@ public class MySqlAuctionPersistence : IAuctionPersistence
 
     public List<Auction> GetWonAuctions(string userId)
     {
-        List<AuctionDb> auctionDbs = _dbContext.AuctionDbs
-            .Where(a => a.EndTime <= DateTime.Now && a.Bids.Any() && a.Bids.OrderByDescending(b => b.BidSize)
-                .First().BidderId == userId)
-            .OrderByDescending(a => a.EndTime).Include(a => a.Bids.OrderByDescending(b => b.BidSize).Take(1)).ToList();
+        List<AuctionDb> auctionDbs = _auctionRepo.GetBiddersWonAuctions(userId);
 
         List<Auction> auctions = new List<Auction>();
 

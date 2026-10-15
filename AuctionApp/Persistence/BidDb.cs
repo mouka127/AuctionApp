@@ -5,9 +5,7 @@ namespace AuctionApp.Persistence;
 
 public class BidDb : BaseEntity
 {
-    [Key]
-    public int Id { get; set; }
-
+    
     [Required] 
     public string BidderId { get; set; } = "";
     
