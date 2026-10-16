@@ -25,14 +25,19 @@ public class MySqlAuctionPersistence : IAuctionPersistence
     
     public Auction? GetById(int id)
     {
-        AuctionDb? auctionDb = _auctionRepo.GetById(id);
+        AuctionDb? auctionDb = _auctionRepo.GetByIdWithBids(id);
+        if (auctionDb == null)
+        {
+            return null;
+        }
         return FromDbToAuction(auctionDb);
     }
 
     public void SaveBid(int auctionId, Bid bid)
     {
         BidDb bidDb = _mapper.Map<BidDb>(bid);
-        _bidRepo.SaveBid(auctionId, bidDb);
+        bidDb.AuctionId = auctionId;
+        _bidRepo.Add(bidDb);
     }
     
     public List<Auction> GetAllOngoingAuctions()

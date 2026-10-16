@@ -1,5 +1,3 @@
-using AuctionApp.Core;
-
 namespace AuctionApp.Persistence.Interfaces;
 
 public interface IAuctionRepository : IGenericRepository<AuctionDb>
@@ -7,7 +5,7 @@ public interface IAuctionRepository : IGenericRepository<AuctionDb>
     List<AuctionDb> GetAllOngoingAuctions();
     List<AuctionDb> GetBiddersActiveAuctions(string userId);
     List<AuctionDb> GetBiddersWonAuctions(string userId);
-    AuctionDb GetById(int id);
+    AuctionDb? GetByIdWithBids(int id);
     
     
 }

@@ -1,4 +1,3 @@
-using AuctionApp.Core;
 using AuctionApp.Persistence.Interfaces;
 using Microsoft.EntityFrameworkCore;
 
@@ -32,7 +31,7 @@ public class AuctionRepository : GenericRepository<AuctionDb>, IAuctionRepositor
             .OrderByDescending(a => a.EndTime).Include(a => a.Bids.OrderByDescending(b => b.BidSize).Take(1)).ToList();
     }
 
-    public new AuctionDb? GetById(int id)
+    public AuctionDb? GetByIdWithBids(int id)
     {
         return _auctionDbContext.AuctionDbs
             .Include(a => a.Bids.OrderByDescending(b=>b.BidSize))
