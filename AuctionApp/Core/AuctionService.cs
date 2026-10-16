@@ -36,7 +36,7 @@ public class AuctionService : IAuctionService
     public void PlaceBid(int auctionId, string bidderId, int amount)
     {
         //Auction? auction = GetAuction(auctionId);
-        Auction? auction = _auctionPersistence.GetWithHighestBid(auctionId);
+        Auction? auction = _auctionPersistence.GetAuctionWithHighestBid(auctionId);
         if (auction == null)
             throw new ArgumentException("Auction not found");
 
@@ -74,8 +74,8 @@ public class AuctionService : IAuctionService
         if (string.IsNullOrWhiteSpace(description)) throw new ArgumentException("Description can't be null or empty");
         if(string.IsNullOrWhiteSpace(userName)) throw new ArgumentException("UserName can't be null or empty");
         
-        Auction? auction = GetAuction(auctionId);
-        if (auction == null)
+        Auction? auction = _auctionPersistence.GetAuctionWithoutBids(auctionId);
+        if (auction == null ||  auction.EndTime <= DateTime.Now)
         {
             throw new ArgumentException("Auction not found");
         }
@@ -96,5 +96,15 @@ public class AuctionService : IAuctionService
     public List<Auction> GetWonAuctions(string userId)
     {
         return _auctionPersistence.GetWonAuctions(userId);
+    }
+
+    public Auction? GetAuctionWithoutBids(int auctionId)
+    {
+        return _auctionPersistence.GetAuctionWithoutBids(auctionId);
+    }
+
+    public Auction? GetAuctionWithHighestBid(int auctionId)
+    {
+        return _auctionPersistence.GetAuctionWithHighestBid(auctionId);
     }
 }

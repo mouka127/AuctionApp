@@ -33,10 +33,20 @@ public class MySqlAuctionPersistence : IAuctionPersistence
         return FromDbToAuction(auctionDb);
     }
 
-    public Auction? GetWithHighestBid(int id)
+    public Auction? GetAuctionWithHighestBid(int id)
     {
         AuctionDb? auctionDb = _auctionRepo.GetWithHighestBid(id);
         
+        if (auctionDb == null)
+        {
+            return null;
+        }
+        return FromDbToAuction(auctionDb);
+    }
+
+    public Auction? GetAuctionWithoutBids(int id)
+    {
+        AuctionDb? auctionDb = _auctionRepo.GetById(id);
         if (auctionDb == null)
         {
             return null;

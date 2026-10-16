@@ -99,7 +99,7 @@ namespace AuctionApp.Controllers
         // GET: Auctions/PlaceBid/5
         public ActionResult PlaceBid(int id)
         {
-            Auction? auction = _auctionService.GetAuction(id);
+            Auction? auction = _auctionService.GetAuctionWithHighestBid(id);
             if (auction == null)
             {
                 return NotFound();
@@ -145,7 +145,7 @@ namespace AuctionApp.Controllers
         // GET: AuctionsController/Edit/5
         public ActionResult Edit(int id)
         {
-            Auction? auction = _auctionService.GetAuction(id);
+            Auction? auction = _auctionService.GetAuctionWithoutBids(id);
             if (auction == null)
             {
                 return NotFound();
@@ -184,7 +184,8 @@ namespace AuctionApp.Controllers
                 return Forbid();
             }
         }
-
+        
+        //GET: AuctionsController/Auctions/MyActiveAuctions
         public ActionResult MyActiveAuctions()
         {
             string? userId = User.Identity?.Name;
