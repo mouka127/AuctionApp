@@ -35,7 +35,8 @@ public class AuctionService : IAuctionService
 
     public void PlaceBid(int auctionId, string bidderId, int amount)
     {
-        Auction? auction = GetAuction(auctionId);
+        //Auction? auction = GetAuction(auctionId);
+        Auction? auction = _auctionPersistence.GetWithHighestBid(auctionId);
         if (auction == null)
             throw new ArgumentException("Auction not found");
 

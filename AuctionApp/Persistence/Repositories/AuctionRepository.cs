@@ -38,4 +38,14 @@ public class AuctionRepository : GenericRepository<AuctionDb>, IAuctionRepositor
             .AsNoTracking()
             .FirstOrDefault(a => a.Id == id);
     }
+
+    public AuctionDb? GetWithHighestBid(int id)
+    {
+        return _auctionDbContext.AuctionDbs
+            .AsNoTracking()
+            .Include(a=>a.Bids
+                .OrderByDescending(b => b.BidSize)
+                .Take(1))
+            .FirstOrDefault(a => a.Id == id);
+    }
 }

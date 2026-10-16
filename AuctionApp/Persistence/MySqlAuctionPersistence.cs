@@ -33,6 +33,17 @@ public class MySqlAuctionPersistence : IAuctionPersistence
         return FromDbToAuction(auctionDb);
     }
 
+    public Auction? GetWithHighestBid(int id)
+    {
+        AuctionDb? auctionDb = _auctionRepo.GetWithHighestBid(id);
+        
+        if (auctionDb == null)
+        {
+            return null;
+        }
+        return FromDbToAuction(auctionDb);
+    }
+
     public void SaveBid(int auctionId, Bid bid)
     {
         BidDb bidDb = _mapper.Map<BidDb>(bid);
