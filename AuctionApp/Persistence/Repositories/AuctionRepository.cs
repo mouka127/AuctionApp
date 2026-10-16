@@ -31,4 +31,12 @@ public class AuctionRepository : GenericRepository<AuctionDb>, IAuctionRepositor
                 .First().BidderId == userId)
             .OrderByDescending(a => a.EndTime).Include(a => a.Bids.OrderByDescending(b => b.BidSize).Take(1)).ToList();
     }
+
+    public new AuctionDb? GetById(int id)
+    {
+        return _auctionDbContext.AuctionDbs
+            .Include(a => a.Bids.OrderByDescending(b=>b.BidSize))
+            .AsNoTracking()
+            .FirstOrDefault(a => a.Id == id);
+    }
 }

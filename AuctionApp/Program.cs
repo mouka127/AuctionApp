@@ -32,6 +32,7 @@ builder.Services.AddScoped<IAuctionPersistence, MySqlAuctionPersistence>();
 
 // dependency injection of repositories into persistence
 builder.Services.AddScoped<IAuctionRepository, AuctionRepository>();
+builder.Services.AddScoped<IBidRepository, BidRepository>();
 
 // auto mapping of data
 builder.Services.AddAutoMapper(typeof(Program));

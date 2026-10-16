@@ -2,19 +2,18 @@ using AuctionApp.Core;
 using AuctionApp.Core.Interfaces;
 using AuctionApp.Persistence.Interfaces;
 using AutoMapper;
-using Microsoft.EntityFrameworkCore;
 
 namespace AuctionApp.Persistence;
 
 public class MySqlAuctionPersistence : IAuctionPersistence
 {
-    private readonly AuctionDbContext _dbContext;
     private readonly IMapper _mapper;
     private readonly IAuctionRepository _auctionRepo;
+    private readonly IBidRepository _bidRepo;
     
-    public MySqlAuctionPersistence(AuctionDbContext dbContext, IMapper mapper, IAuctionRepository auctionRepo)
+    public MySqlAuctionPersistence(IMapper mapper, IAuctionRepository auctionRepo, IBidRepository bidRepo)
     {
-        _dbContext = dbContext;
+        _bidRepo = bidRepo;
         _mapper = mapper;
         _auctionRepo = auctionRepo;
     }
@@ -26,38 +25,21 @@ public class MySqlAuctionPersistence : IAuctionPersistence
     
     public Auction? GetById(int id)
     {
-        AuctionDb? auctionDb = _dbContext.AuctionDbs.Include(a => a.Bids.OrderByDescending(b => b.BidSize)).AsNoTracking().FirstOrDefault(a => a.Id == id);
-        if (auctionDb == null)
-            return null;
-
-        Auction auction = _mapper.Map<Auction>(auctionDb);
-        auction.Id = auctionDb.Id;
-
-        return auction;
+        AuctionDb? auctionDb = _auctionRepo.GetById(id);
+        return FromDbToAuction(auctionDb);
     }
 
     public void SaveBid(int auctionId, Bid bid)
     {
         BidDb bidDb = _mapper.Map<BidDb>(bid);
-        bidDb.AuctionId = auctionId;
-
-        _dbContext.BidDbs.Add(bidDb);
-        _dbContext.SaveChanges();
+        _bidRepo.SaveBid(auctionId, bidDb);
     }
-
+    
     public List<Auction> GetAllOngoingAuctions()
     {
         var auctionDbs = _auctionRepo.GetAllOngoingAuctions();
         
-        List<Auction> result = new List<Auction>();
-
-        foreach (AuctionDb adb in auctionDbs)
-        {
-            Auction auction = _mapper.Map<Auction>(adb);
-            result.Add(auction);
-        }
-        
-        return result;
+        return FromListToAuctions(auctionDbs);
     }
 
     public void UpdateDescription(int auctionId, string newDescription)
@@ -75,28 +57,32 @@ public class MySqlAuctionPersistence : IAuctionPersistence
     {
         List<AuctionDb> auctionDbs = _auctionRepo.GetBiddersActiveAuctions(userId);
 
-        List<Auction> auctions = new List<Auction>();
-        foreach (AuctionDb auctionDb in auctionDbs)
-        {
-            Auction auction = _mapper.Map<Auction>(auctionDb);
-            auction.Id = auctionDb.Id;
-            auctions.Add(auction);
-        }
-        return auctions;
+        return FromListToAuctions(auctionDbs);
     }
 
     public List<Auction> GetWonAuctions(string userId)
     {
         List<AuctionDb> auctionDbs = _auctionRepo.GetBiddersWonAuctions(userId);
 
-        List<Auction> auctions = new List<Auction>();
+        return FromListToAuctions(auctionDbs);
+    }
 
-        foreach (AuctionDb auctionDb in auctionDbs)
-        {
-            Auction auction = _mapper.Map<Auction>(auctionDb);
-            auction.Id = auctionDb.Id;
-            auctions.Add(auction);
+    private List<Auction> FromListToAuctions(List<AuctionDb> auctionDbs)
+    {
+        List<Auction> auctions = new List<Auction>();
+        foreach (var auctionDb in auctionDbs)
+        {   
+            auctions.Add(FromDbToAuction(auctionDb));
         }
+
         return auctions;
+    }
+
+    private Auction FromDbToAuction(AuctionDb auctionDb)
+    {
+        Auction auction = _mapper.Map<Auction>(auctionDb);
+        auction.Id = auctionDb.Id;
+        
+        return auction;
     }
 }
