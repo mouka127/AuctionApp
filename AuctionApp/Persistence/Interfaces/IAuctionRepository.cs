@@ -5,7 +5,7 @@ public interface IAuctionRepository : IGenericRepository<AuctionDb>
     List<AuctionDb> GetAllOngoingAuctions();
     List<AuctionDb> GetBiddersActiveAuctions(string userId);
     List<AuctionDb> GetBiddersWonAuctions(string userId);
-    AuctionDb? GetByIdWithBids(int id);
+    AuctionDb? GetBidsFromAuction(int id);
     
     
 }
