@@ -39,7 +39,7 @@ public class AuctionRepository : GenericRepository<AuctionDb>, IAuctionRepositor
             .FirstOrDefault(a => a.Id == id);
     }
 
-    public AuctionDb? GetWithHighestBid(int id)
+    public AuctionDb? GetAuctionWithHighestBid(int id)
     {
         return _auctionDbContext.AuctionDbs
             .AsNoTracking()

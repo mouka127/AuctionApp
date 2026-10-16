@@ -35,7 +35,7 @@ public class MySqlAuctionPersistence : IAuctionPersistence
 
     public Auction? GetAuctionWithHighestBid(int id)
     {
-        AuctionDb? auctionDb = _auctionRepo.GetWithHighestBid(id);
+        AuctionDb? auctionDb = _auctionRepo.GetAuctionWithHighestBid(id);
         
         if (auctionDb == null)
         {
