@@ -46,21 +46,14 @@ public class AuctionService : IAuctionService
         if (auction.OwnerId == bidderId)
             throw new ArgumentException("You can't bid on your own auction");
 
-        int highestBid = auction.StartPrice;
-        foreach (Bid bid in auction.Bids)
-        {
-            if (bid.BidSize > highestBid)
-                highestBid = bid.BidSize;
-        }
+        int highestBid = Math.Max(auction.StartPrice, auction.GetHighestBid() ?? auction.StartPrice);
 
         if (amount <= highestBid)
         {
-            throw new ArgumentException("Bid must be higher than highest bid kr");
+            throw new ArgumentException($"Bid must be higher than {highestBid} kr");
         }
 
         Bid newBid = new Bid(bidderId, amount, DateTime.Now);
-        auction.AddBid(newBid);
-
         _auctionPersistence.SaveBid(auctionId, newBid);
     }
 
@@ -100,11 +93,23 @@ public class AuctionService : IAuctionService
 
     public Auction? GetAuctionWithoutBids(int auctionId)
     {
-        return _auctionPersistence.GetAuctionWithoutBids(auctionId);
+        Auction? auction = _auctionPersistence.GetAuctionWithoutBids(auctionId);
+        if (auction == null || auction.EndTime <= DateTime.Now)
+        {
+            return null;
+        }
+
+        return auction;
     }
 
     public Auction? GetAuctionWithHighestBid(int auctionId)
     {
-        return _auctionPersistence.GetAuctionWithHighestBid(auctionId);
+        Auction? auction = _auctionPersistence.GetAuctionWithHighestBid(auctionId);
+        if (auction == null || auction.EndTime <= DateTime.Now)
+        {
+            return null;
+        }
+
+        return auction;
     }
 }

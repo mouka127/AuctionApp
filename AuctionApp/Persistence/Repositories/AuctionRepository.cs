@@ -31,7 +31,7 @@ public class AuctionRepository : GenericRepository<AuctionDb>, IAuctionRepositor
             .OrderByDescending(a => a.EndTime).Include(a => a.Bids.OrderByDescending(b => b.BidSize).Take(1)).ToList();
     }
 
-    public AuctionDb? GetBidsFromAuction(int id)
+    public AuctionDb? GetAuctionWithBids(int id)
     {
         return _auctionDbContext.AuctionDbs
             .Include(a => a.Bids.OrderByDescending(b=>b.BidSize))

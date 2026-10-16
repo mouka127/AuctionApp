@@ -25,7 +25,7 @@ public class MySqlAuctionPersistence : IAuctionPersistence
     
     public Auction? GetById(int id)
     {
-        AuctionDb? auctionDb = _auctionRepo.GetBidsFromAuction(id);
+        AuctionDb? auctionDb = _auctionRepo.GetAuctionWithBids(id);
         if (auctionDb == null)
         {
             return null;
